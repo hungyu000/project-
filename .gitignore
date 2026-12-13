@@ -1,0 +1,28 @@
+# 作業系統與編輯器暫存檔
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Node.js / 網頁遊戲
+node_modules/
+dist/
+build/
+.env
+.env.local
+
+# 記錄與暫存檔
+*.log
+*.tmp
+temp/
