@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>元氣星核：像素地牢 — Soul Core Pixel Dungeon</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <div id="gameRoot">
+    <div id="canvasWrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- 即時遊戲 HUD -->
+      <div id="hudLayer" class="hidden">
+        <div class="hud-top">
+          <div class="stat-panel">
+            <div class="bar-row">
+              <span class="bar-label">❤️</span>
+              <div class="bar-track">
+                <div id="hpBarFill" class="bar-fill hp"></div>
+                <span id="hpText" class="bar-text">7 / 7</span>
+              </div>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">🛡️</span>
+              <div class="bar-track">
+                <div id="armorBarFill" class="bar-fill armor"></div>
+                <span id="armorText" class="bar-text">6 / 6</span>
+              </div>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">⚡</span>
+              <div class="bar-track">
+                <div id="energyBarFill" class="bar-fill energy"></div>
+                <span id="energyText" class="bar-text">200 / 200</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="bossBarWrap" class="hidden">
+            <div id="bossNameLabel">暗影騎士王</div>
+            <div class="boss-track">
+              <div id="bossBarFill"></div>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div id="floorBadge" class="pill floor">🏰 騎士客廳</div>
+            <div class="pill coin">🪙 <span id="coinText">0</span></div>
+            <div class="pill">🏆 <span id="scoreText">0</span></div>
+            <button id="btnMute" class="hud-btn" type="button">🔊 音效</button>
+            <button id="btnPause" class="hud-btn" type="button">⏸️ 暫停</button>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div id="weaponSlotMain" class="weapon-card">
+            <img id="weaponMainImg" src="" alt="weapon" />
+            <div>
+              <div id="weaponMainName">破舊手槍</div>
+              <div id="weaponMainMeta">傷害 4 ｜ 耗藍 0</div>
+              <div id="weaponMainLore"></div>
+              <div id="weaponSubName"></div>
+            </div>
+          </div>
+
+          <div class="bottom-right-stack">
+            <div id="skillStatus" class="skill-pill ready">✨ 雙持狂暴 [Space 就緒]</div>
+            <div class="controls-bar">
+              WASD 移動 ｜ 左鍵 / J 攻擊 ｜ Space / Q 技能 ｜ Tab 換槍 ｜ E 互動 ｜ P 暫停 ｜ M 靜音
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 標題與英雄選擇畫面 -->
+      <div id="titleOverlay" class="overlay">
+        <div class="modal-box">
+          <img id="titleLogoImg" alt="元氣星核：像素地牢" />
+          <h1 id="titleFallbackHeading">元氣星核：像素地牢</h1>
+          <p id="titlePrologue"></p>
+          <div id="saveStatsBadge"></div>
+          <div id="heroSelectList" class="hero-grid"></div>
+          <button id="btnStartGame" class="primary-btn" type="button">⚔️ 進入騎士客廳開始冒險</button>
+        </div>
+      </div>
+
+      <!-- NPC / 祭壇 / Boss 對話視窗 -->
+      <div id="dialogueOverlay" class="overlay hidden">
+        <div class="modal-box dialogue-box">
+          <div id="dialogueSpeaker">NPC</div>
+          <div id="dialogueText"></div>
+          <div id="dialogueChoices" class="choice-list"></div>
+        </div>
+      </div>
+
+      <!-- 過關天賦三選一 -->
+      <div id="buffOverlay" class="overlay hidden">
+        <div class="modal-box">
+          <h2 style="color:#fbbf24; margin-bottom:6px;">✨ 選擇一項元氣天賦</h2>
+          <p style="color:#cbd5e1; font-size:13px;">強化你的英雄，準備挑戰更深層的地牢！</p>
+          <div id="buffCardList" class="buff-grid"></div>
+        </div>
+      </div>
+
+      <!-- 暫停畫面 -->
+      <div id="pauseOverlay" class="overlay hidden">
+        <div class="modal-box" style="max-width:420px;">
+          <h2 style="color:#67e8f9; margin-bottom:14px;">⏸️ 遊戲暫停</h2>
+          <p style="color:#94a3b8; font-size:13px; margin-bottom:18px;">
+            WASD 移動 ｜ 左鍵或 J 射擊 ｜ Space/Q 技能 ｜ Tab 切武器 ｜ E 互動
+          </p>
+          <button id="btnResume" class="primary-btn" type="button">繼續冒險</button>
+          <button id="btnBackTitle" class="secondary-btn" type="button">返回主選單</button>
+        </div>
+      </div>
+
+      <!-- 勝利 / 陣亡結算畫面 -->
+      <div id="resultOverlay" class="overlay hidden">
+        <div class="modal-box" style="max-width:560px;">
+          <h2 id="resultTitle"></h2>
+          <p id="resultText"></p>
+          <div id="resultStats"></div>
+          <button id="btnRestartRun" class="primary-btn" type="button">🔄 再次挑戰</button>
+          <button id="btnResultTitle" class="secondary-btn" type="button">🏠 返回選角</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 跨分支整合載入（單獨執行 遊戲邏輯 分支時若檔案不存在亦會安全容錯） -->
+  <script src="../art/artEngine.js" onerror="window.__artOptional=true"></script>
+  <script src="../audio/soundEngine.js" onerror="window.__audioOptional=true"></script>
+  <script src="../story/storyData.js" onerror="window.__storyOptional=true"></script>
+
+  <!-- 遊戲邏輯核心模組 -->
+  <script src="src/config.js"></script>
+  <script src="src/dungeon.js"></script>
+  <script src="src/combat.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>

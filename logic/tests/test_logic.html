@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>遊戲邏輯單元測試 — 元氣星核：像素地牢</title>
+  <style>
+    body { background: #0f172a; color: #f8fafc; font-family: Consolas, 'Microsoft JhengHei', sans-serif; padding: 24px; }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; }
+    li { margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <h1>🧪 元氣星核：遊戲邏輯單元測試</h1>
+  <ul id="results"></ul>
+  <p id="summary"></p>
+
+  <script src="../src/config.js"></script>
+  <script src="../src/dungeon.js"></script>
+  <script src="../src/combat.js"></script>
+  <script>
+    (function () {
+      const results = [];
+      function assert(name, cond) {
+        results.push({ name: name, pass: !!cond });
+      }
+
+      // 1. 驗證英雄與武器數值表完整性
+      assert('包含 3 位英雄 (knight, ranger, wizard)', Object.keys(SoulCoreConfig.HEROES).length === 3);
+      assert('包含 8 把武器', Object.keys(SoulCoreConfig.WEAPONS).length === 8);
+      assert('騎士長劍具備近戰消彈 (clearsBullets)', SoulCoreConfig.WEAPONS.sword.clearsBullets === true);
+      assert('包含 6 種元氣天賦', SoulCoreConfig.BUFFS.length === 6);
+
+      // 2. 驗證騎士客廳與三層地牢生成與連通性
+      const lobby = SoulCoreDungeon.generateLobby(48);
+      assert('騎士客廳生成且包含傳送門與 3 位 NPC', lobby.isLobby && lobby.interactables.length === 4);
+      assert('客廳出生點可安全站立', SoulCoreDungeon.canStandAt(lobby, lobby.spawnX, lobby.spawnY, 15));
+
+      for (let fl = 1; fl <= 3; fl++) {
+        const d = SoulCoreDungeon.generateDungeon(fl, 48);
+        assert('樓層 1-' + fl + ' 出生點可安全站立', SoulCoreDungeon.canStandAt(d, d.spawnX, d.spawnY, 15));
+        const hasExit = d.rooms.some(function (r) { return r.type === (fl === 3 ? 'boss' : 'portal'); });
+        assert('樓層 1-' + fl + ' 包含正確終點房 (portal/boss)', hasExit);
+      }
+
+      // 3. 驗證護甲優先吸傷與藍盾防破天賦
+      const mockPlayer = { hp: 7, armor: 2, invulnTimer: 0, dodgeTimer: 0, timeSinceHit: 5, buffs: { blue_shield: true } };
+      const r1 = SoulCoreCombat.applyDamageToPlayer(mockPlayer, 5);
+      assert('藍盾防破：破盾當下溢傷歸零 (hp 維持 7)', r1.shieldBroken === true && mockPlayer.armor === 0 && mockPlayer.hp === 7);
+
+      const mockPlayer2 = { hp: 7, armor: 1, invulnTimer: 0, dodgeTimer: 0, timeSinceHit: 5, buffs: {} };
+      const r2 = SoulCoreCombat.applyDamageToPlayer(mockPlayer2, 4);
+      assert('無藍盾：破盾溢傷正確扣血 (hp 剩 4)', r2.shieldBroken === true && mockPlayer2.hp === 4);
+
+      const ul = document.getElementById('results');
+      let passed = 0;
+      results.forEach(function (r) {
+        if (r.pass) passed++;
+        const li = document.createElement('li');
+        li.className = r.pass ? 'pass' : 'fail';
+        li.textContent = (r.pass ? '✅ PASS: ' : '❌ FAIL: ') + r.name;
+        ul.appendChild(li);
+      });
+      document.getElementById('summary').textContent = '測試總計：' + passed + ' / ' + results.length + ' 通過';
+    })();
+  </script>
+</body>
+</html>
