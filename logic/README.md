@@ -1,8 +1,7 @@
-# 遊戲邏輯 (`logic/`)
+# 遊戲邏輯分支 (`遊戲邏輯`) — 《萬象神域：4D 元素象棋》
 
-此資料夾存放遊戲核心程式碼與系統邏輯，對應 Git 分支：`遊戲邏輯`。
-
-## 建議子目錄
-- `src/`：主要遊戲引擎/邏輯程式碼
-- `data/`：關卡設定、角色數值、道具表 (JSON / CSV)
-- `tests/`：單元測試與邏輯驗證腳本
+- `ARCHITECTURE.md`：架構與四大元素地圖規則規格書
+- `pieceConfig.js`：四大可選元素地圖 (`magma` / `ice` / `thunder` / `forest`)、各主題專屬棋子稱號與開局模式
+- `gameEngine.js`：完整 9×10 中國象棋合法步、將軍/絕殺/困斃/王不見王、悔棋與結算系統
+- `aiEngine.js`：三段難度 Alpha-Beta 剪枝 AI 與提示引擎
+- `tests/test_logic.html`：自動化規則單元測試頁
